@@ -1,5 +1,135 @@
 {
   "sections": {
+    "highlight_window_left": {
+      "type": "highlight-window",
+      "blocks": {
+        "image": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/highlight-shoe.png",
+            "image_width": 350
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Discover The Capri",
+            "heading_tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The quest for the perfect sneaker ends right here, with the Capri. It's your day-to-night go to. Keep them box-fresh or let them get scuffed up—you'll love them either way.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop Men",
+            "style": "link",
+            "action": "link",
+            "link": "shopify://collections/all",
+            "open_in_new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "image",
+        "heading",
+        "text",
+        "button"
+      ],
+      "settings": {
+        "background_image": "shopify://shop_images/highlight-bg-left.jpg",
+        "position_horizontal": "left",
+        "position_vertical": "stretch"
+      }
+    },
+    "highlight_window_right": {
+      "type": "highlight-window",
+      "blocks": {
+        "image": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/highlight-shoe.png",
+            "image_width": 350
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Discover The Capri",
+            "heading_tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The quest for the perfect sneaker ends right here, with the Capri. It's your day-to-night go to. Keep them box-fresh or let them get scuffed up—you'll love them either way.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Add to cart",
+            "style": "link",
+            "action": "add_to_cart",
+            "product": "the-multi-managed-snowboard"
+          }
+        }
+      },
+      "block_order": [
+        "image",
+        "heading",
+        "text",
+        "button"
+      ],
+      "settings": {
+        "background_image": "shopify://shop_images/highlight-bg-right.jpg",
+        "position_horizontal": "right",
+        "position_vertical": "stretch"
+      }
+    },
+    "highlight_window_center": {
+      "type": "highlight-window",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Discover The Capri",
+            "heading_tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The quest for the perfect sneaker ends right here, with the Capri. It's your day-to-night go to. Keep them box-fresh or let them get scuffed up—you'll love them either way.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop now",
+            "style": "solid",
+            "action": "link",
+            "link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "button"
+      ],
+      "settings": {
+        "background_image": "shopify://shop_images/highlight-bg-left.jpg",
+        "position_horizontal": "center",
+        "position_vertical": "center",
+        "section_height": "medium",
+        "card_padding_y": 100
+      }
+    },
     "image_banner": {
       "type": "image-banner",
       "blocks": {
@@ -69,6 +199,9 @@
     }
   },
   "order": [
+    "highlight_window_left",
+    "highlight_window_right",
+    "highlight_window_center",
     "image_banner",
     "featured_collection"
   ]
