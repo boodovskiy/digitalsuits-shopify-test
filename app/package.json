@@ -1,0 +1,15 @@
+{
+  "name": "order-lorem-ipsum",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Writes generated Lorem Ipsum to a metafield of every new Shopify order (orders/create webhook).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "setup:metafield": "node --env-file-if-exists=.env scripts/create-metafield-definition.js",
+    "test": "node --test"
+  }
+}
