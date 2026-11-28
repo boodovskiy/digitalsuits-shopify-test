@@ -1,0 +1,510 @@
+{{ 'section-highlight-window.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'highlight-window.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign heading_font = section.settings.heading_font
+  assign body_font = section.settings.body_font
+  assign background_image = section.settings.background_image
+
+  assign wrapper_classes = 'highlight-window'
+  assign wrapper_classes = wrapper_classes | append: ' highlight-window--x-' | append: section.settings.position_horizontal
+  assign wrapper_classes = wrapper_classes | append: ' highlight-window--y-' | append: section.settings.position_vertical
+  assign wrapper_classes = wrapper_classes | append: ' highlight-window--height-' | append: section.settings.section_height
+  if section.settings.stack_on_mobile
+    assign wrapper_classes = wrapper_classes | append: ' highlight-window--stack-mobile'
+  endif
+-%}
+
+{% style %}
+  {{ heading_font | font_face: font_display: 'swap' }}
+  {{ body_font | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .highlight-window {
+    --hw-section-background: {{ section.settings.section_background }};
+    --hw-card-background: {{ section.settings.card_background }};
+    --hw-heading-color: {{ section.settings.heading_color }};
+    --hw-text-color: {{ section.settings.text_color }};
+    --hw-accent-color: {{ section.settings.accent_color }};
+    --hw-accent-contrast: {{ section.settings.accent_contrast_color }};
+
+    --hw-heading-font-family: {{ heading_font.family }}, {{ heading_font.fallback_families }};
+    --hw-heading-font-weight: {{ heading_font.weight }};
+    --hw-heading-font-style: {{ heading_font.style }};
+    --hw-body-font-family: {{ body_font.family }}, {{ body_font.fallback_families }};
+    --hw-body-font-weight: {{ body_font.weight }};
+    --hw-body-font-style: {{ body_font.style }};
+
+    --hw-heading-size: {{ section.settings.heading_size }}px;
+    --hw-text-size: {{ section.settings.text_size }}px;
+    --hw-card-width: {{ section.settings.card_width }}px;
+    --hw-card-padding-x: {{ section.settings.card_padding_x }}px;
+    --hw-card-padding-y: {{ section.settings.card_padding_y }}px;
+    --hw-section-padding-x: {{ section.settings.section_padding_x }}px;
+    --hw-section-padding-y: {{ section.settings.section_padding_y }}px;
+    --hw-content-gap: {{ section.settings.content_gap }}px;
+  }
+{% endstyle %}
+
+<div class="{{ wrapper_classes }}">
+  <div class="highlight-window__media">
+    {%- if background_image != blank -%}
+      {%- liquid
+        assign object_position = 'object-position: ' | append: background_image.presentation.focal_point
+        if section.index > 2
+          assign loading = 'lazy'
+        else
+          assign loading = 'eager'
+        endif
+      -%}
+      {{
+        background_image
+        | image_url: width: 3840
+        | image_tag:
+          class: 'highlight-window__background',
+          widths: '750, 1100, 1500, 1780, 2000, 2400, 3000, 3840',
+          sizes: '100vw',
+          loading: loading,
+          style: object_position
+      }}
+    {%- else -%}
+      {{ 'lifestyle-2' | placeholder_svg_tag: 'highlight-window__background highlight-window__background--placeholder' }}
+    {%- endif -%}
+  </div>
+
+  <div class="highlight-window__inner">
+    <div class="highlight-window__card highlight-window__card--{{ section.settings.text_alignment }}">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'image' -%}
+            <div
+              class="highlight-window__image"
+              style="--hw-image-width: {{ block.settings.image_width }}px;"
+              {{ block.shopify_attributes }}
+            >
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1400
+                  | image_tag: widths: '350, 700, 1050, 1400', sizes: '(min-width: 750px) 350px, 70vw', loading: 'lazy'
+                }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'highlight-window__image-placeholder' }}
+              {%- endif -%}
+            </div>
+
+          {%- when 'heading' -%}
+            {%- if block.settings.heading != blank -%}
+              <{{ block.settings.heading_tag }} class="highlight-window__heading" {{ block.shopify_attributes }}>
+                {{- block.settings.heading -}}
+              </{{ block.settings.heading_tag }}>
+            {%- endif -%}
+
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}
+              <div class="highlight-window__text" {{ block.shopify_attributes }}>
+                {{- block.settings.text -}}
+              </div>
+            {%- endif -%}
+
+          {%- when 'button' -%}
+            {%- liquid
+              assign button_classes = 'highlight-window__button highlight-window__button--' | append: block.settings.style
+              assign button_product = block.settings.product
+            -%}
+            <div class="highlight-window__action" {{ block.shopify_attributes }}>
+              {%- if block.settings.action == 'add_to_cart' -%}
+                {%- if button_product != blank -%}
+                  {%- assign variant = button_product.selected_or_first_available_variant -%}
+                  <highlight-cart-button data-error-message="{{ 'sections.cart.cart_error' | t | escape }}">
+                    {%- form 'product', button_product, class: 'highlight-window__form', novalidate: 'novalidate' -%}
+                      <input type="hidden" name="id" value="{{ variant.id }}">
+                      <input type="hidden" name="quantity" value="1">
+                      <button
+                        type="submit"
+                        name="add"
+                        class="{{ button_classes }}"
+                        {% unless variant.available %}
+                          disabled
+                        {% endunless %}
+                      >
+                        <span class="highlight-window__button-label">
+                          {%- if variant.available -%}
+                            {{- block.settings.label | escape -}}
+                          {%- else -%}
+                            {{- 'products.product.sold_out' | t -}}
+                          {%- endif -%}
+                        </span>
+                        <span class="highlight-window__spinner" aria-hidden="true"></span>
+                        <span class="visually-hidden highlight-window__loading-label" hidden>
+                          {{- 'accessibility.loading' | t -}}
+                        </span>
+                      </button>
+                    {%- endform -%}
+                    <p class="highlight-window__error" role="alert" hidden></p>
+                  </highlight-cart-button>
+                {%- else -%}
+                  <button type="button" class="{{ button_classes }}" disabled>
+                    <span class="highlight-window__button-label">{{ block.settings.label | escape }}</span>
+                  </button>
+                {%- endif -%}
+              {%- else -%}
+                <a
+                  class="{{ button_classes }}"
+                  {% if block.settings.link != blank %}
+                    href="{{ block.settings.link }}"
+                    {% if block.settings.open_in_new_tab %}
+                      target="_blank" rel="noopener"
+                    {% endif %}
+                  {% else %}
+                    role="link" aria-disabled="true"
+                  {% endif %}
+                >
+                  <span class="highlight-window__button-label">{{ block.settings.label | escape }}</span>
+                </a>
+              {%- endif -%}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Highlight window",
+  "tag": "section",
+  "class": "section section-highlight-window",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image",
+      "info": "Set a focal point on the image to control how it is cropped."
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background color",
+      "default": "#c9c4bf",
+      "info": "Visible when no image is selected."
+    },
+    {
+      "type": "select",
+      "id": "section_height",
+      "label": "Section height",
+      "options": [
+        { "value": "auto", "label": "Fit content" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "full", "label": "Full screen" }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "header",
+      "content": "Content position"
+    },
+    {
+      "type": "select",
+      "id": "position_horizontal",
+      "label": "Horizontal position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "position_vertical",
+      "label": "Vertical position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" },
+        { "value": "stretch", "label": "Full height" }
+      ],
+      "default": "stretch"
+    },
+    {
+      "type": "text_alignment",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_x",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Side spacing",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "section_padding_y",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Top and bottom spacing",
+      "default": 80
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_on_mobile",
+      "label": "Show content below the image on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Content box"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Background color",
+      "default": "#e4e0dd"
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "min": 360,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "label": "Width",
+      "default": 640
+    },
+    {
+      "type": "range",
+      "id": "card_padding_x",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Inner side spacing",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "card_padding_y",
+      "min": 20,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Inner top and bottom spacing",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "min": 8,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Spacing between elements",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "cormorant_n4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 44
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "sans_serif_n4"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "label": "Text size",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Button and link",
+      "default": "#841719"
+    },
+    {
+      "type": "color",
+      "id": "accent_contrast_color",
+      "label": "Button label on filled button",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "min": 100,
+          "max": 500,
+          "step": 10,
+          "unit": "px",
+          "label": "Width",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Discover The Capri"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "HTML tag",
+          "options": [
+            { "value": "h1", "label": "H1" },
+            { "value": "h2", "label": "H2" },
+            { "value": "h3", "label": "H3" },
+            { "value": "p", "label": "Paragraph" }
+          ],
+          "default": "h2"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>The quest for the perfect sneaker ends right here, with the Capri. It's your day-to-night go to. Keep them box-fresh or let them get scuffed up—you'll love them either way.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Shop Men"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            { "value": "link", "label": "Underlined link" },
+            { "value": "solid", "label": "Filled button" },
+            { "value": "outline", "label": "Outlined button" }
+          ],
+          "default": "link"
+        },
+        {
+          "type": "select",
+          "id": "action",
+          "label": "On click",
+          "options": [
+            { "value": "link", "label": "Open a link" },
+            { "value": "add_to_cart", "label": "Add product to cart" }
+          ],
+          "default": "link"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "visible_if": "{{ block.settings.action == 'link' }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_in_new_tab",
+          "label": "Open in a new tab",
+          "default": false,
+          "visible_if": "{{ block.settings.action == 'link' }}"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product",
+          "info": "Used when \"On click\" is set to \"Add product to cart\". The first available variant is added."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Highlight window",
+      "blocks": [
+        { "type": "image" },
+        { "type": "heading" },
+        { "type": "text" },
+        { "type": "button" }
+      ]
+    }
+  ]
+}
+{% endschema %}
