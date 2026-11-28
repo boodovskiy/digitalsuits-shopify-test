@@ -1,0 +1,25 @@
+# Assignment brief (DigitalSuits copyright) — keep out of the public repo
+*.pdf
+
+# Dependencies / build
+node_modules/
+dist/
+build/
+.cache/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Shopify CLI
+.shopify/
+shopify.app.*.toml.local
+*.sqlite
+prisma/dev.sqlite*
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.log
