@@ -2,6 +2,9 @@ import { config } from './config.js';
 
 const shopUrl = `https://${config.shop}`;
 
+// Shopify waits 5 seconds for a webhook response, so a hanging API call must not hold it longer.
+const REQUEST_TIMEOUT_MS = 4000;
+
 // Client credentials grant: the app and the store are in the same organization, so the app
 // exchanges its own client ID and secret for an Admin API token. Tokens live 24 hours.
 let cachedToken = null;
@@ -12,6 +15,7 @@ async function getAccessToken() {
 
   const response = await fetch(`${shopUrl}/admin/oauth/access_token`, {
     method: 'POST',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       grant_type: 'client_credentials',
@@ -34,6 +38,7 @@ async function getAccessToken() {
 export async function adminGraphql(query, variables = {}) {
   const response = await fetch(`${shopUrl}/admin/api/${config.apiVersion}/graphql.json`, {
     method: 'POST',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     headers: {
       'Content-Type': 'application/json',
       'X-Shopify-Access-Token': await getAccessToken(),
